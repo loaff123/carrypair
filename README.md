@@ -1,6 +1,6 @@
 # CarryPair
 
-[简体中文](#简体中文)
+[Open CarryPair](https://loaff123.github.io/carrypair/) · [简体中文](#简体中文)
 
 A festival budget totals 100.850 thousand dollars. Its cash schedule and priority list must show the **same** whole amounts and add up to 101. Rounding by largest remainder makes one running subtotal drift by 1.950. CarryPair limits that drift to 0.700 across both lists. The trade-off is higher total absolute line error, 5.450 instead of 4.050.
 
