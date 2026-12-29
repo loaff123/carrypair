@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CarryPair · Budget rounding</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:,">
+<header><div class="wrap flex">
+<strong class="brand"><svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path stroke="#a7f6cf" stroke-width="4" fill="none" d="M1 26h10V16h10V6h15"/><path stroke="#ffb47f" stroke-width="4" fill="none" d="M1 7h10v6m5 5h11v9h9"/></svg>CarryPair</strong>
+<nav><button id="help" data-t="Guide|指南"></button><button id="lang">简体中文</button></nav>
+</div></header>
+<main class="wrap">
+<div class="flex intro">
+<div><small id="tag"></small><h1 data-t="Two orders, one budget|两种顺序，一份预算"></h1></div>
+<div class="actions"><button id="reset" data-t="Reset demo|还原样例"></button><button id="edit" data-t="Edit data|编辑数据"></button><button class="primary" id="csv" data-t="Download CSV ↓|下载 CSV ↓"></button></div>
+</div>
+<div id="error" role="alert"></div>
+<section id="overview">
+<div class="metrics">
+<div><small data-t="Whole total|取整合计"></small><strong id="total"></strong><span id="exact"></span></div>
+<div><small data-t="Worst running drift|最大累计偏差"></small><strong id="peak"></strong><span id="versus"></span></div>
+<div><small data-t="Sum of line errors|逐行绝对误差和"></small><strong id="loss"></strong><span id="cost"></span></div>
+<div><small data-t="Equal-cost reversals|可等价改向"></small><strong id="ties"></strong><span id="locked"></span></div>
+</div>
+<div class="flex charthead"><h2 data-t="Running drift|累计偏差"></h2><div class="legend"><b data-t="Joint plan|联合方案"></b><b data-t="Largest remainder|最大余数法"></b></div></div>
+<div class="plots"><div><h3 data-t="01   Input order|01   输入顺序"></h3><div id="a"></div></div>
+<div><h3 data-t="02   Rank order|02   排名顺序"></h3><div id="b"></div></div></div>
+<p class="foot" data-t="Displayed minus exact total at each step. The shaded band marks the smallest possible peak. Circles track the selected line.|每步显示累计值减去精确累计值。色带标出可达到的最小偏差范围，圆点跟随选中行。"></p>
+</section>
+<div class="lower">
+<section id="table">
+<div class="flex"><h2 data-t="Allocation|逐行分配"></h2><div class="switch"><button id="input" data-t="Input|输入"></button><button id="rank" data-t="Rank|排名"></button></div></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Allocation">
+<table>
+<thead><tr><th data-t="Line|项目"></th><th data-t="Rank|排名"></th><th data-t="Exact|原值"></th><th data-t="Shown|显示"></th><th data-t="Drift|累计偏差"></th><th data-t="Reverse¹|改向¹"></th></tr></thead>
+<tbody id="body"></tbody></table>
+</div>
+<p class="foot" data-t="Scroll for more columns. ¹ Extra total line error to reverse just this constraint and replan at the same peak. A dash means unavailable. Drift follows the selected order.|可横向滚动。¹ 强制此行反向后，在相同偏差上限下重排所增加的逐行误差。横线表示不可用。累计偏差按当前顺序计算。"></p>
+</section>
+<aside><section>
+<small data-t="Line inspector|逐行检查"></small>
+<label for="pick" class="sr" data-t="Selected line|选中行"></label><select id="pick"></select>
+<div id="detail" aria-live="polite"></div>
+<div class="switch locks"><button id="free" data-t="Free|自由"></button><button id="down" data-t="Floor|向下锁定"></button><button id="up" data-t="Ceil|向上锁定"></button></div>
+<p id="impact" role="status"></p>
+<button id="unlock" data-t="Clear all locks|清除全部锁定"></button>
+</section>
+<section><h2 data-t="Audit files|核验文件"></h2><p id="proof"></p>
+<div class="actions"><button id="job" data-t="Job JSON ↓|任务 JSON ↓"></button><button id="report" data-t="Proof JSON ↓|证明 JSON ↓"></button></div>
+</section></aside>
+</div>
+<footer><span data-t="Display planning only · Keep the original amounts in your books.|仅用于展示排版，请保留原始账目。"></span><a href="./LICENSE">MIT</a></footer>
+</main>
+<dialog id="editor" aria-labelledby="title"><h2 id="title" data-t="Edit budget lines|编辑预算行"></h2>
+<p data-t="Paste CSV or tab-separated rows with the header below. Enter 1–400 unique IDs, up to three decimals, each rank once from 1 to N, and free, up or down. Use free for whole numbers.|粘贴带下方表头的逗号或制表符分隔数据。1 至 400 个唯一编号，最多三位小数，排名 1 至 N 各用一次。锁定用 free、up 或 down，整数用 free。"></p>
+<label for="data" data-t="Input order · first line first|输入顺序 · 从上至下"></label>
+<textarea id="data" rows="11" maxlength="100000" spellcheck="false"></textarea>
+<div id="bad" role="alert"></div>
+<div class="flex"><button id="open" data-t="Open CSV / TSV / JSON|打开 CSV / TSV / JSON"></button><input id="file" type="file" accept=".csv,.tsv,.json" hidden aria-label="File">
+<div class="actions"><button id="cancel" data-t="Cancel|取消"></button><button class="primary" id="apply" data-t="Apply|应用"></button></div></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle" data-t="How to read a plan|如何查看方案"></h2>
+<p data-t="The synthetic festival schedule is in thousands of dollars. Rank 1 is the highest priority. Use any single unit in your own data. Choose a line to follow its position in both sequences.|合成节庆预算以千元为单位，排名 1 优先级最高。自定义数据可使用任意一致的单位。选择一行可查看它在两个顺序中的位置。"></p>
+<p data-t="Both views share the same whole amounts. The total rounds to nearest, with halves away from zero. CarryPair first minimises the largest absolute running drift, then the sum of absolute line errors. Largest remainder focuses on line error alone.|两个视图共用相同整数。总额就近取整，恰好一半时远离零。先最小化最大累计绝对偏差，再最小化逐行绝对误差和。最大余数法仅优化逐行误差。"></p>
+<p data-t="Try Floor on Lighting. Another line can compensate at no extra cost. A lock recalculates both views immediately. For negative amounts Floor means more negative. Separate reversal estimates cannot be added together.|试着将 Lighting 向下锁定，其他行可无代价地补偿。锁定会立即重算。负数向下取整会更负。多行改向的独立估算不能相加。"></p>
+<p data-t="The plots connect discrete steps. Use the table for exact values. Files stay in this tab unless downloaded. Refresh restores the demo. Export both JSON files to verify the result offline with certify.py.|折线连接离散步骤，精确值请查看表格。数据在浏览器内处理，刷新恢复样例。下载两份 JSON 文件即可用 certify.py 离线核验。"></p>
+<button id="close" class="primary" data-t="Got it|知道了"></button></dialog>
+<script type="module" src="./app.mjs"></script>
+</html>
